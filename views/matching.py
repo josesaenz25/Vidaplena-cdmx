@@ -8,7 +8,7 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from core import (BLUE, COND_ESP, ESPECIALIDADES, PALETA, PRIORIDADES, SERVICIOS_SOL, TEAL,
-                  adulto_activo, badge, estrellas, insert_row, load, mapa_base, page_header,
+                  adulto_activo, badge, condiciones_texto, estrellas, insert_row, load, mapa_base, page_header,
                   ranking_cuidadores, style_fig, with_alcaldia)
 
 page_header("Matching Inteligente",
@@ -19,7 +19,7 @@ cu = with_alcaldia(load("cuidadores"))
 c1, c2 = st.columns([1.2, 1], gap="large")
 with c1:
     st.markdown(f"<div class='vp-card'><h4>{a.nombre}</h4>{a.edad} años · {a.alcaldia}<br>"
-                f"{badge(a.condicion, 'info')} {badge('Dependencia ' + a.nivel_dependencia, 'warn')}</div>",
+                f"{badge(condiciones_texto(a), 'info')} {badge('Dependencia ' + a.nivel_dependencia, 'warn')}</div>",
                 unsafe_allow_html=True)
     esp_def = COND_ESP.get(a.condicion, "Acompañamiento")
     esp = st.selectbox("Especialidad requerida", ESPECIALIDADES, index=ESPECIALIDADES.index(esp_def),
@@ -45,7 +45,7 @@ with col_l:
             h1.markdown(f"**{i}. {r.nombre}**  \n{r.alcaldia} · {r.especialidad} · "
                         f"<span style='color:#F2A93B'>{estrellas(r.calificacion)}</span> {r.calificacion} · "
                         f"{r.experiencia_anios} años · a {r.distancia_km:.1f} km", unsafe_allow_html=True)
-            h2.metric("Puntaje", f"{r.score:.0f}/100")
+            h2.markdown(f"<div style='text-align:center'><small>Puntaje</small><br><span style='font-size:1.7rem;font-weight:800;color:#0B2A6B'>{r.score:.0f}</span><small>/100</small></div>", unsafe_allow_html=True)
             st.progress(min(r.score / 100, 1.0))
             if st.button("Asignar este cuidador", key=f"asig_{r.id}", type="primary" if i == 1 else "secondary"):
                 st.session_state["pend_asig"] = int(r.id)

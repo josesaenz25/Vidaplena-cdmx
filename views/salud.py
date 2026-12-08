@@ -5,7 +5,7 @@ from datetime import datetime
 import plotly.graph_objects as go
 import streamlit as st
 
-from core import (BLUE, RED, TEAL, adulto_activo, badge, clasif_glucosa, clasif_presion,
+from core import (BLUE, RED, TEAL, adulto_activo, badge, condiciones_texto, clasif_glucosa, clasif_presion,
                   insert_row, kpi, load, page_header, style_fig, tabla, ultima_lectura,
                   with_alcaldia)
 
@@ -13,7 +13,7 @@ page_header("Monitoreo de Salud", "Registro de signos vitales, medicamentos y bi
 a = adulto_activo()
 vit = load("signos_vitales")
 mis = vit[vit.adulto_id == a.id].sort_values("fecha")
-st.markdown(f"**{a.nombre}** · {a.edad} años · {a.condicion}")
+st.markdown(f"**{a.nombre}** · {a.edad} años · {condiciones_texto(a)}")
 
 if len(mis):
     u = mis.iloc[-1]

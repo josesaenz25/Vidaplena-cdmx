@@ -6,7 +6,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from core import (BLUE, PLANTILLA_AGENDA, TEAL, adulto_activo, badge, insert_many,
+from core import (BLUE, PLANTILLA_AGENDA, TEAL, adulto_activo, badge, condiciones_texto, insert_many,
                   insert_row, load, page_header, solicitudes_full, style_fig, update_row)
 
 page_header("Programa de Cuidados", "Agenda personalizada de actividades, medicamentos y recordatorios", "🗓️")
@@ -57,7 +57,7 @@ with col_a:
 with col_b:
     st.markdown(f"""<div class='vp-card'><h4>{a.nombre}</h4>
         {a.edad} años · {a.alcaldia}<br>
-        {badge(a.condicion, 'info')} {badge('Dependencia ' + a.nivel_dependencia, 'warn' if a.nivel_dependencia != 'Baja' else 'ok')}
+        {badge(condiciones_texto(a), 'info')} {badge('Dependencia ' + a.nivel_dependencia, 'warn' if a.nivel_dependencia != 'Baja' else 'ok')}
         <br><small>Tel. {_seg.telefono(a.telefono, completo=True)}</small></div>""", unsafe_allow_html=True)
 
     sol = solicitudes_full()
@@ -75,7 +75,7 @@ with col_b:
             st.page_link("views/matching.py", label="Buscar cuidador", icon="🤝")
 
 st.write("")
-sem = act[act.fecha.dt.date >= (pd.Timestamp(date.today()) - pd.Timedelta(days=6)).date()]
+sem = act[act.fecha >= pd.Timestamp(date.today()) - pd.Timedelta(days=6)]
 if len(sem):
     g = sem.groupby(sem.fecha.dt.date).completada.mean().mul(100).round(0).reset_index()
     g.columns = ["Fecha", "Cumplimiento (%)"]

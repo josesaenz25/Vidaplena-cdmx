@@ -43,8 +43,12 @@ with t1:
         sexo = c1.selectbox("Género", ["F", "M"], format_func=lambda x: "Mujer" if x == "F" else "Hombre")
         alc = c2.selectbox("Alcaldía *", al.nombre.sort_values().tolist())
         tel = c1.text_input("Teléfono (10 dígitos)")
-        cond = c2.selectbox("Condición de salud principal", CONDICIONES)
+        conds = c2.multiselect("Condiciones de salud (puedes elegir varias)", CONDICIONES,
+                               placeholder="Selecciona una o más",
+                               help="La primera que elijas se toma como principal: define el tipo de cuidador sugerido.")
         nivel = c1.selectbox("Nivel de dependencia", ["Baja", "Media", "Alta"])
+        otra = c2.text_input("Otra condición de salud (opcional)", max_chars=150,
+                             placeholder="Escribe aquí si no aparece en la lista")
         cons = st.checkbox("Cuento con el consentimiento expreso por escrito de la persona (o su representante) *")
         if st.form_submit_button("Registrar adulto mayor", type="primary"):
             aid, la, lo = _ubicar(alc)
@@ -52,13 +56,19 @@ with t1:
                 st.warning("Escribe el nombre completo.")
             elif tel.strip() and not _tel_ok(tel):
                 st.warning("El teléfono debe tener 10 dígitos.")
+            elif not conds and not otra.strip():
+                st.warning("Selecciona al menos una condición de salud o escribe otra.")
+            elif "Sin condición crónica" in conds and (len(conds) > 1 or otra.strip()):
+                st.warning("«Sin condición crónica» no se puede combinar con otras condiciones.")
             elif not cons:
                 st.warning("Es necesario confirmar el consentimiento.")
             elif _duplicado(adultos, nombre, aid):
                 st.warning("Ya existe una persona con ese nombre en esa alcaldía.")
             else:
                 nuevo = insert_row("adultos", nombre=nombre.strip(), edad=int(edad), sexo=sexo, alcaldia_id=aid,
-                                   telefono=_seg.cifrar(tel.strip()[:30]), condicion=cond,
+                                   telefono=_seg.cifrar(tel.strip()[:30]),
+                                   condicion=(conds[0] if conds else "Otra condición"),
+                                   otras_condiciones=("; ".join(conds[1:] + ([f"Otra: {otra.strip()}"] if otra.strip() else [])) or None),
                                    nivel_dependencia=nivel, lat=la, lon=lo)
                 st.session_state["_nuevo_adulto"] = (int(nuevo), nombre.strip())
                 st.rerun()
