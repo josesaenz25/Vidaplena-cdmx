@@ -13,8 +13,8 @@ page_header("Registro", "Alta de adultos mayores, cuidadores y nuevas solicitude
 
 al = load("alcaldias")
 adultos, cuid = load("adultos"), load("cuidadores")
-kpi_row([("Adultos registrados", f"{len(adultos):,}", "Personas en seguimiento", "blue"),
-         ("Cuidadores registrados", f"{len(cuid):,}", f"{int(cuid.disponible.sum())} disponibles", "teal")])
+kpi_row([("Personas registradas", f"{len(adultos):,}", "Personas en seguimiento", "blue"),
+         ("Personas cuidadoras", f"{len(cuid):,}", f"{int(cuid.disponible.sum())} disponibles", "teal")])
 st.write("")
 
 
