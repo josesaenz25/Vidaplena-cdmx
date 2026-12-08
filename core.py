@@ -214,10 +214,14 @@ VALORES_REGISTRABLES = {"estatus", "completada", "disponible", "prioridad"}  # �
 
 
 def _asegurar_columnas(eng):
-    """Migración ligera: agrega columnas nuevas a tablas ya creadas (create_all no altera tablas existentes)."""
+    """Migración ligera: crea la tabla de consentimientos y agrega columnas nuevas (create_all no altera tablas existentes)."""
+    import traceback
+    from sqlalchemy import inspect, text
     try:
-        from sqlalchemy import inspect, text
         metadata.tables["consentimientos_adulto"].create(eng, checkfirst=True)
+    except Exception:
+        traceback.print_exc()
+    try:
         insp = inspect(eng)
         if "adultos" in insp.get_table_names():
             cols = {col["name"] for col in insp.get_columns("adultos")}
@@ -225,7 +229,14 @@ def _asegurar_columnas(eng):
                 with eng.begin() as conn:
                     conn.execute(text("ALTER TABLE adultos ADD COLUMN otras_condiciones VARCHAR(300)"))
     except Exception:
-        pass
+        traceback.print_exc()
+
+
+def asegurar_esquema():
+    """Se puede llamar desde cualquier página: repite la migración una vez por sesión del servidor."""
+    if not st.session_state.get("_esquema_ok"):
+        _asegurar_columnas(get_engine())
+        st.session_state["_esquema_ok"] = True
 
 
 def condiciones_texto(a) -> str:
@@ -398,6 +409,13 @@ def inject_css():
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     html, body, [class*="css"], .stMarkdown, button, input, textarea {{ font-family:'Inter',sans-serif; }}
+    /* Cargador de archivos en español */
+    [data-testid="stFileUploaderDropzoneInstructions"] > div > span:first-child {{ font-size:0 !important; }}
+    [data-testid="stFileUploaderDropzoneInstructions"] > div > span:first-child::after {{ content:"Arrastra y suelta el archivo aquí"; font-size:1rem; }}
+    [data-testid="stFileUploaderDropzoneInstructions"] > div > span:last-child {{ font-size:0 !important; }}
+    [data-testid="stFileUploaderDropzoneInstructions"] > div > span:last-child::after {{ content:"Límite 5 MB por archivo • PDF"; font-size:0.8rem; }}
+    [data-testid="stFileUploaderDropzone"] button {{ font-size:0 !important; }}
+    [data-testid="stFileUploaderDropzone"] button::after {{ content:"Buscar archivo"; font-size:1rem; }}
     .stApp {{ background:#F4F7FB; }}
     .block-container {{ padding-top:1.3rem; padding-bottom:3rem; max-width:1280px; }}
     [data-testid="stSidebar"] {{ background:#FFFFFF; border-right:1px solid #E3E9F3; }}
