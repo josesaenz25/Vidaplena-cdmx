@@ -40,7 +40,7 @@ with t1:
         c1, c2 = st.columns(2)
         nombre = c1.text_input("Nombre completo *")
         edad = c2.number_input("Edad *", 60, 110, 70)
-        sexo = c1.selectbox("Sexo", ["F", "M"], format_func=lambda x: "Mujer" if x == "F" else "Hombre")
+        sexo = c1.selectbox("Género", ["F", "M"], format_func=lambda x: "Mujer" if x == "F" else "Hombre")
         alc = c2.selectbox("Alcaldía *", al.nombre.sort_values().tolist())
         tel = c1.text_input("Teléfono (10 dígitos)")
         cond = c2.selectbox("Condición de salud principal", CONDICIONES)
