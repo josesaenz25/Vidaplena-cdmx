@@ -14,7 +14,7 @@ else:
         unsafe_allow_html=True)
 
 st.markdown(f"<h1 style='margin:.4rem 0 0 0'>VidaPlena CDMX</h1>", unsafe_allow_html=True)
-st.markdown("##### Sistema de gestión y monitoreo para adultos mayores.")
+st.markdown("##### Para personas adultas mayores")
 st.markdown(f"<div class='vp-card' style='margin-top:.6rem'><h3 style='margin:0'>👋 {_seg.saludo()}</h3>"
             f"<small>Rol: {_seg.rol()}</small></div>", unsafe_allow_html=True)
 
