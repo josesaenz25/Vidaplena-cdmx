@@ -7,7 +7,7 @@ import plotly.express as px
 import streamlit as st
 
 from core import (BLUE, PLANTILLA_AGENDA, TEAL, adulto_activo, badge, condiciones_texto, insert_many,
-                  insert_row, load, page_header, solicitudes_full, style_fig, update_row)
+                  insert_row, load, page_header, explicar_match, ranking_cuidadores, compat_especialidad, COND_ESP, PESOS_DEFAULT, with_alcaldia, solicitudes_full, style_fig, update_row)
 
 page_header("Programa de Cuidados", "Agenda personalizada de actividades, medicamentos y recordatorios", "🗓️")
 a = adulto_activo()
@@ -66,8 +66,37 @@ with col_b:
     st.write("")
     if len(mias):
         s = mias.iloc[-1]
+        cu_all = with_alcaldia(load("cuidadores"))
+        cr = cu_all[cu_all.id == s.cuidador_id].iloc[0]
+        ex = explicar_match(a, cr)
         st.markdown(f"<div class='vp-card'><h4>Cuidador asignado</h4>{s.cuidador}<br>"
-                    f"{badge(s.estatus, 'ok')} <small>{s.tipo_servicio}</small></div>", unsafe_allow_html=True)
+                    f"{badge(s.estatus, 'ok')} <small>{s.tipo_servicio}</small><br>"
+                    f"{badge(cr.especialidad, 'info')} {badge(ex['etiqueta'], ex['tono'])}<br>"
+                    f"<small>Puntaje de match: <b>{ex['score']:.0f}/100</b> · a {ex['distancia']:.1f} km</small></div>",
+                    unsafe_allow_html=True)
+        with st.expander("¿Por qué este cuidador?", expanded=ex["tono"] == "warn"):
+            st.markdown(f"**Necesidad de {a.nombre.split()[0]}:** {a.condicion} → se recomienda especialidad "
+                        f"**{ex['requerida']}**.  \n**Cuidador asignado:** {cr.especialidad}.")
+            st.dataframe(pd.DataFrame({"Criterio": list(ex["partes"]),
+                                       "Peso": [f"{PESOS_DEFAULT[k]} %" for k in ["dist", "esp", "cal", "exp"]],
+                                       "Puntos": [round(v, 1) for v in ex["partes"].values()]}),
+                         hide_index=True, use_container_width=True)
+            if ex["tono"] == "warn":
+                rk = ranking_cuidadores(a, cu_all, ex["requerida"], PESOS_DEFAULT)
+                ideal = rk[rk.especialidad == ex["requerida"]].head(1)
+                st.warning(f"La especialidad del cuidador no coincide con la recomendada para {a.condicion}. "
+                           f"El puntaje total combina cercanía ({PESOS_DEFAULT['dist']} %), especialidad "
+                           f"({PESOS_DEFAULT['esp']} %), calificación y experiencia, por lo que un cuidador cercano y "
+                           "bien calificado puede quedar asignado aunque su especialidad sea otra. "
+                           "Si el caso requiere atención clínica, conviene reasignar.")
+                if len(ideal):
+                    i0 = ideal.iloc[0]
+                    st.caption(f"Mejor opción con la especialidad recomendada: {i0.nombre} "
+                               f"({i0.score:.0f}/100, a {i0.distancia_km:.1f} km).")
+            elif ex["tono"] == "info":
+                st.info("Geriatría es una especialidad general: cubre la necesidad, aunque no es la específica.")
+            else:
+                st.success("La especialidad del cuidador coincide con la necesidad de salud de la persona.")
     else:
         st.markdown("<div class='vp-card'><h4>Cuidador asignado</h4>Sin cuidador activo. "
                     "La coordinación puede asignarle uno (Matching Inteligente).</div>", unsafe_allow_html=True)

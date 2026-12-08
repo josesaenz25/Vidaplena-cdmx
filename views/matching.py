@@ -8,11 +8,28 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from core import (BLUE, COND_ESP, ESPECIALIDADES, PALETA, PRIORIDADES, SERVICIOS_SOL, TEAL,
-                  adulto_activo, badge, condiciones_texto, estrellas, insert_row, load, mapa_base, page_header,
+                  adulto_activo, badge, compat_especialidad, condiciones_texto, estrellas, insert_row, load, mapa_base, page_header,
                   ranking_cuidadores, style_fig, with_alcaldia)
 
 page_header("Matching Inteligente",
             "Recomendación del cuidador ideal según cercanía, especialidad, calificación y experiencia", "🤝")
+with st.expander("ℹ️ ¿Cómo funciona el Match Inteligente?"):
+    st.markdown("""
+El sistema califica a cada cuidador **disponible** de 0 a 100 combinando cuatro criterios (los pesos se pueden ajustar):
+
+| Criterio | Peso inicial | Cómo se calcula |
+|---|---|---|
+| **Cercanía** | 40 % | 100 % si vive junto a la persona; baja de forma lineal y llega a 0 a 15 km o más |
+| **Especialidad** | 30 % | 100 % si coincide con la necesidad de salud · 70 % si es Geriatría · 30 % si es otra |
+| **Calificación** | 20 % | De 3 a 5 estrellas (3 = 0 %, 5 = 100 %) |
+| **Experiencia** | 10 % | Años de experiencia; 10 años o más = 100 % |
+
+**La especialidad se sugiere según la condición principal:** Hipertensión y Diabetes → Enfermería · Movilidad reducida → Fisioterapia ·
+Demencia / Alzheimer → Cuidado de demencia · Sin condición crónica → Acompañamiento.
+
+Como el puntaje suma los cuatro criterios, un cuidador muy cercano y bien calificado puede superar a uno de la especialidad ideal.
+Por eso cada tarjeta indica si la especialidad es ideal, compatible o distinta, y al asignar una especialidad distinta se pide el motivo.
+""")
 a = adulto_activo()
 cu = with_alcaldia(load("cuidadores"))
 
@@ -42,7 +59,8 @@ with col_l:
     for i, r in enumerate(top.itertuples(), 1):
         with st.container(border=True):
             h1, h2 = st.columns([3, 1])
-            h1.markdown(f"**{i}. {r.nombre}**  \n{r.alcaldia} · {r.especialidad} · "
+            _et, _tn, _ = compat_especialidad(r.especialidad, esp)
+            h1.markdown(f"**{i}. {r.nombre}**  \n{badge(_et, _tn)}<br>{r.alcaldia} · {r.especialidad} · "
                         f"<span style='color:#F2A93B'>{estrellas(r.calificacion)}</span> {r.calificacion} · "
                         f"{r.experiencia_anios} años · a {r.distancia_km:.1f} km", unsafe_allow_html=True)
             h2.markdown(f"<div style='text-align:center'><small>Puntaje</small><br><span style='font-size:1.7rem;font-weight:800;color:#0B2A6B'>{r.score:.0f}</span><small>/100</small></div>", unsafe_allow_html=True)
@@ -52,15 +70,27 @@ with col_l:
 
     if "pend_asig" in st.session_state:
         cid = st.session_state["pend_asig"]
-        nom = cu[cu.id == cid].iloc[0].nombre
+        _cr = cu[cu.id == cid].iloc[0]
+        nom = _cr.nombre
+        distinta = compat_especialidad(_cr.especialidad, esp)[1] == "warn"
         with st.form("confirmar"):
             st.markdown(f"**Confirmar asignación:** {nom} → {a.nombre}")
+            motivo = ""
+            if distinta:
+                st.warning(f"{nom} es de {_cr.especialidad}, pero se requiere {esp}. "
+                           "Indica por qué se asigna de todos modos (queda en las notas y en la bitácora).")
+                motivo = st.text_input("Motivo de la asignación *", placeholder="Ej. no hay cuidador de la especialidad cerca")
             f1, f2 = st.columns(2)
             tipo = f1.selectbox("Tipo de servicio", SERVICIOS_SOL)
             prio = f2.selectbox("Prioridad", PRIORIDADES, index=1)
             nota = st.text_input("Notas (opcional)")
             ok, cancel = st.columns(2)
             if ok.form_submit_button("Confirmar", type="primary"):
+                if distinta and len(motivo.strip()) < 5:
+                    st.error("Escribe el motivo de la asignación.")
+                    st.stop()
+                if distinta:
+                    nota = f"Especialidad distinta ({_cr.especialidad} vs {esp}). Motivo: {motivo.strip()}. {nota}".strip()[:200]
                 ahora = datetime.now()
                 insert_row("solicitudes", adulto_id=int(a.id), cuidador_id=cid, fecha_solicitud=ahora,
                            fecha_asignacion=ahora, tipo_servicio=tipo, prioridad=prio,
