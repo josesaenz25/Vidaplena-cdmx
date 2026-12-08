@@ -524,11 +524,16 @@ def _fechas_es(fig):
     s = _pd.concat(xs)
     dias = s.dt.normalize().drop_duplicates().sort_values()
     mensual = bool((dias.dt.day == 1).all()) and len(dias) > 1
-    if len(dias) > 8:
-        dias = dias.iloc[[round(i * (len(dias) - 1) / 6) for i in range(7)]].drop_duplicates()
+    if len(dias) > 1:
+        paso = (dias.iloc[-1] - dias.iloc[0]) / 7          # separación mínima entre etiquetas
+        keep = [dias.iloc[0]]
+        for d in dias.iloc[1:]:
+            if d - keep[-1] >= paso:
+                keep.append(d)
+        dias = _pd.Series(keep)
     fmt = (lambda d: f"{MESES_ES[d.month - 1]} {d.year}") if mensual else \
           (lambda d: f"{d.day:02d} {MESES_ES[d.month - 1]}")
-    kw = dict(tickmode="array", tickvals=list(dias), ticktext=[fmt(d) for d in dias], hoverformat="%d/%m/%Y")
+    kw = dict(tickmode="array", tickangle=0, tickvals=list(dias), ticktext=[fmt(d) for d in dias], hoverformat="%d/%m/%Y")
     if s.dt.normalize().nunique() == 1:
         d0 = s.dt.normalize().iloc[0]
         kw["range"] = [d0 - _pd.Timedelta(days=1), d0 + _pd.Timedelta(days=1)]
@@ -538,13 +543,13 @@ def _fechas_es(fig):
 def style_fig(fig, height=340):
     _fechas_es(fig)
     fig.update_layout(
-        height=height, margin=dict(l=10, r=10, t=40, b=10),
+        height=height, margin=dict(l=10, r=10, t=50, b=10),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Inter, sans-serif", color="#33415C"),
         title=dict(font=dict(size=15, color=NAVY)),
-        legend=dict(orientation="h", y=-0.15),
+        legend=dict(orientation="h", y=1.02, yanchor="bottom", x=1, xanchor="right", title_text=""),
         colorway=PALETA)
-    fig.update_xaxes(gridcolor="#E8EDF5")
+    fig.update_xaxes(gridcolor="#E8EDF5", automargin=True)
     fig.update_yaxes(gridcolor="#E8EDF5")
     return fig
 
