@@ -15,7 +15,7 @@ serv["distancia_km"] = haversine(a.lat, a.lon, serv.lat.values, serv.lon.values)
 
 f1, f2, f3 = st.columns([2, 1, 2])
 tipos = f1.multiselect("Tipo de servicio", TIPOS_SERVICIO, default=TIPOS_SERVICIO)
-radio = f2.slider("Radio (km)", 1, 25, 8)
+radio = f2.slider("Radio (km)", 1, 10, 3)
 q = f3.text_input("Buscar por nombre o alcaldía", placeholder="Ej. Coyoacán")
 
 sel = serv[serv.tipo.isin(tipos) & (serv.distancia_km <= radio)]
@@ -29,7 +29,7 @@ kpi_row([("Servicios en el radio", len(sel), f"Alrededor de {a.nombre.split()[0]
           sel.iloc[0].nombre if len(sel) else "Amplía el radio", "teal")])
 st.write("")
 
-zoom = 14 if radio <= 3 else 13 if radio <= 7 else 12 if radio <= 14 else 11
+zoom = 15 if radio <= 2 else 14 if radio <= 4 else 13 if radio <= 7 else 12
 m = mapa_base(a.lat, a.lon, zoom)
 folium.Marker([a.lat, a.lon], tooltip=f"{a.nombre} (domicilio)",
               icon=folium.Icon(color="darkblue", icon="home")).add_to(m)
