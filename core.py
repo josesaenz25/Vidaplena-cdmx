@@ -115,6 +115,7 @@ Table("adultos", metadata,
       Column("edad", Integer), Column("sexo", String(1)),
       Column("alcaldia_id", Integer, ForeignKey("alcaldias.id")),
       Column("telefono", String(255)), Column("condicion", String(40)),
+      Column("otras_condiciones", String(300)),
       Column("nivel_dependencia", String(10)),
       Column("lat", Float), Column("lon", Float),
       CheckConstraint("edad BETWEEN 60 AND 110", name="ck_adultos_edad"))
@@ -207,6 +208,26 @@ SIN_AUDITORIA = {"bitacora"}
 VALORES_REGISTRABLES = {"estatus", "completada", "disponible", "prioridad"}  # únicos valores que se copian a la bitácora
 
 
+def _asegurar_columnas(eng):
+    """Migración ligera: agrega columnas nuevas a tablas ya creadas (create_all no altera tablas existentes)."""
+    try:
+        from sqlalchemy import inspect, text
+        insp = inspect(eng)
+        if "adultos" in insp.get_table_names():
+            cols = {col["name"] for col in insp.get_columns("adultos")}
+            if "otras_condiciones" not in cols:
+                with eng.begin() as conn:
+                    conn.execute(text("ALTER TABLE adultos ADD COLUMN otras_condiciones VARCHAR(300)"))
+    except Exception:
+        pass
+
+
+def condiciones_texto(a) -> str:
+    """Condición principal + otras condiciones registradas (si las hay)."""
+    otras = getattr(a, "otras_condiciones", None)
+    return f"{a.condicion} · {otras.strip()}" if isinstance(otras, str) and otras.strip() else str(a.condicion)
+
+
 @st.cache_resource
 def get_engine():
     url = db_url()
@@ -215,7 +236,9 @@ def get_engine():
         args = {"connect_timeout": 5}
         if os.getenv("DB_SSLMODE"):
             args["sslmode"] = os.environ["DB_SSLMODE"]      # en producción: require / verify-full
-    return create_engine(url, pool_pre_ping=True, pool_recycle=1800, connect_args=args)
+    eng = create_engine(url, pool_pre_ping=True, pool_recycle=1800, connect_args=args)
+    _asegurar_columnas(eng)
+    return eng
 
 
 def con_reintentos(fn, intentos=3):
