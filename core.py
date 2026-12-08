@@ -501,7 +501,42 @@ def badge(text, tone="info"):
     return f"<span class='badge {tone}'>{text}</span>"
 
 
+MESES_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+
+
+def _fechas_es(fig):
+    """Eje de fechas en español (Plotly muestra los meses en inglés y con horas fraccionarias)."""
+    import pandas as _pd
+    xs = []
+    for tr in fig.data:
+        x = getattr(tr, "x", None)
+        if x is None or len(x) == 0:
+            continue
+        try:
+            s = _pd.to_datetime(_pd.Series(x))
+        except Exception:
+            return
+        if getattr(tr, "type", "") in ("bar", "scatter", "scattergl") and s.notna().all() and \
+                not _pd.api.types.is_numeric_dtype(_pd.Series(x)):
+            xs.append(s)
+    if not xs:
+        return
+    s = _pd.concat(xs)
+    dias = s.dt.normalize().drop_duplicates().sort_values()
+    mensual = bool((dias.dt.day == 1).all()) and len(dias) > 1
+    if len(dias) > 8:
+        dias = dias.iloc[[round(i * (len(dias) - 1) / 6) for i in range(7)]].drop_duplicates()
+    fmt = (lambda d: f"{MESES_ES[d.month - 1]} {d.year}") if mensual else \
+          (lambda d: f"{d.day:02d} {MESES_ES[d.month - 1]}")
+    kw = dict(tickmode="array", tickvals=list(dias), ticktext=[fmt(d) for d in dias], hoverformat="%d/%m/%Y")
+    if s.dt.normalize().nunique() == 1:
+        d0 = s.dt.normalize().iloc[0]
+        kw["range"] = [d0 - _pd.Timedelta(days=1), d0 + _pd.Timedelta(days=1)]
+    fig.update_xaxes(**kw)
+
+
 def style_fig(fig, height=340):
+    _fechas_es(fig)
     fig.update_layout(
         height=height, margin=dict(l=10, r=10, t=40, b=10),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
