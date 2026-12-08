@@ -45,7 +45,7 @@ with col_l:
             h1.markdown(f"**{i}. {r.nombre}**  \n{r.alcaldia} · {r.especialidad} · "
                         f"<span style='color:#F2A93B'>{estrellas(r.calificacion)}</span> {r.calificacion} · "
                         f"{r.experiencia_anios} años · a {r.distancia_km:.1f} km", unsafe_allow_html=True)
-            h2.markdown(f"<div style='text-align:center'><small>Puntaje</small><br><span style='font-size:1.7rem;font-weight:800;color:#0B2A6B'>{r.score:.0f}</span><small>/100</small></div>", unsafe_allow_html=True)
+            h2.metric("Puntaje", f"{r.score:.0f}/100")
             st.progress(min(r.score / 100, 1.0))
             if st.button("Asignar este cuidador", key=f"asig_{r.id}", type="primary" if i == 1 else "secondary"):
                 st.session_state["pend_asig"] = int(r.id)

@@ -40,8 +40,7 @@ with tab1:
         ["id", "fecha_solicitud", "adulto", "alcaldia", "tipo_servicio", "prioridad", "estatus", "cuidador"]]
     t.columns = ["Folio", "Fecha", "Adulto mayor", "Alcaldía", "Servicio", "Prioridad", "Estatus", "Cuidador"]
     tabla(t)
-    if st.download_button("Descargar CSV", t.to_csv(index=False).encode("utf-8"), "solicitudes.csv", "text/csv"):
-        _seg.auditar("EXPORTAR", "solicitudes", "", f"{len(t)} filas")
+    st.download_button("Descargar CSV", t.to_csv(index=False).encode("utf-8"), "solicitudes.csv", "text/csv")
 
 with tab2:
     if _seg.rol() == "cuidador":

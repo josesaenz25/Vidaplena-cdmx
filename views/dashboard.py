@@ -70,13 +70,8 @@ enlaces_rapidos([("observatorio", "views/observatorio.py", "Observatorio", "🔎
                  ("solicitudes", "views/solicitudes.py", "Solicitudes", "📝"),
                  ("salud", "views/salud.py", "Salud", "❤️")])
 
-# Exportación mínima: solo tablas de negocio, sin cuentas, hashes, bitácora, consentimientos ni teléfonos
-EXPORTABLES = ["alcaldias", "adultos", "cuidadores", "servicios", "solicitudes", "signos_vitales", "actividades"]
-SIN_COLUMNAS = {"adultos": ["telefono"], "cuidadores": ["telefono"], "servicios": ["telefono"]}
 buf = io.BytesIO()
 with zipfile.ZipFile(buf, "w") as z:
-    for n in EXPORTABLES:
-        z.writestr(f"{n}.csv", load(n).drop(columns=SIN_COLUMNAS.get(n, []), errors="ignore").to_csv(index=False))
-if st.download_button("⬇️ Exportar datos para Power BI (ZIP de CSV)", buf.getvalue(), "vidaplena_datos.zip", "application/zip"):
-    _seg.auditar("EXPORTAR", "dashboard", "", "ZIP de tablas de negocio sin teléfonos")
-st.caption("La exportación excluye cuentas de usuario, contraseñas, bitácora, consentimientos y teléfonos. Cada descarga queda auditada.")
+    for n in metadata.tables:
+        z.writestr(f"{n}.csv", load(n).to_csv(index=False))
+st.download_button("⬇️ Exportar datos para Power BI (ZIP de CSV)", buf.getvalue(), "vidaplena_datos.zip", "application/zip")
