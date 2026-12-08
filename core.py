@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from sqlalchemy import (Boolean, CheckConstraint, Column, Date, DateTime, Float,
-                        ForeignKey, Index, Integer, MetaData, String, Table,
+                        ForeignKey, Index, Integer, LargeBinary, MetaData, String, Table,
                         create_engine, insert, select, update)
 from sqlalchemy.exc import OperationalError
 
@@ -119,6 +119,11 @@ Table("adultos", metadata,
       Column("nivel_dependencia", String(10)),
       Column("lat", Float), Column("lon", Float),
       CheckConstraint("edad BETWEEN 60 AND 110", name="ck_adultos_edad"))
+Table("consentimientos_adulto", metadata,
+      Column("id", Integer, primary_key=True),
+      Column("adulto_id", Integer, ForeignKey("adultos.id"), nullable=False, index=True),
+      Column("archivo", String(200)), Column("sha256", String(64)), Column("tamano", Integer),
+      Column("contenido", LargeBinary), Column("subido_por", String(60)), Column("fecha", DateTime))
 Table("cuidadores", metadata,
       Column("id", Integer, primary_key=True),
       Column("nombre", String(120), nullable=False),
@@ -212,6 +217,7 @@ def _asegurar_columnas(eng):
     """Migración ligera: agrega columnas nuevas a tablas ya creadas (create_all no altera tablas existentes)."""
     try:
         from sqlalchemy import inspect, text
+        metadata.tables["consentimientos_adulto"].create(eng, checkfirst=True)
         insp = inspect(eng)
         if "adultos" in insp.get_table_names():
             cols = {col["name"] for col in insp.get_columns("adultos")}
