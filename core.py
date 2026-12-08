@@ -401,6 +401,31 @@ def ranking_cuidadores(adulto, cuid, esp_req, pesos):
     return c.sort_values("score", ascending=False)
 
 
+PESOS_DEFAULT = dict(dist=40, esp=30, cal=20, exp=10)
+
+
+def compat_especialidad(esp_cuidador: str, esp_req: str):
+    """(etiqueta, tono, puntos 0-1) de qué tan bien encaja la especialidad del cuidador."""
+    if esp_cuidador == esp_req:
+        return "Especialidad ideal", "ok", 1.0
+    if esp_cuidador == "Geriatría":
+        return "Compatible (geriatría)", "info", 0.7
+    return "Especialidad distinta", "warn", 0.3
+
+
+def explicar_match(adulto, cuidador, pesos=None):
+    """Desglose del puntaje del Match Inteligente para un adulto y un cuidador concretos."""
+    import pandas as _pd
+    pesos = pesos or PESOS_DEFAULT
+    req = COND_ESP.get(adulto.condicion, "Acompañamiento")
+    fila = _pd.DataFrame([cuidador]).assign(disponible=True)
+    r = ranking_cuidadores(adulto, fila, req, pesos).iloc[0]
+    etiqueta, tono, _ = compat_especialidad(cuidador["especialidad"], req)
+    return dict(requerida=req, etiqueta=etiqueta, tono=tono, distancia=float(r.distancia_km), score=float(r.score),
+                partes={"Cercanía": float(r.p_dist), "Especialidad": float(r.p_esp),
+                        "Calificación": float(r.p_cal), "Experiencia": float(r.p_exp)})
+
+
 # ------------------------------------------------------------------
 # Componentes visuales
 # ------------------------------------------------------------------
