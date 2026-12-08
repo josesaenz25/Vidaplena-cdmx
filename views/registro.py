@@ -7,9 +7,10 @@ from datetime import datetime
 
 import streamlit as st
 
-from core import (CONDICIONES, ESPECIALIDADES, PRIORIDADES, SERVICIOS_SOL, enlaces_rapidos, insert_row,
+from core import (asegurar_esquema, CONDICIONES, ESPECIALIDADES, PRIORIDADES, SERVICIOS_SOL, enlaces_rapidos, insert_row,
                   kpi_row, load, page_header, tabla, with_alcaldia)
 
+asegurar_esquema()
 page_header("Registro", "Alta de adultos mayores, cuidadores y nuevas solicitudes de cuidado", "➕")
 
 al = load("alcaldias")
@@ -159,7 +160,7 @@ if _seg.rol() == "coordinacion":
                 nm, data = st.session_state["_pdf_cons"]
                 st.download_button("⬇️ Descargar PDF", data, file_name=nm, mime="application/pdf")
 
-st.markdown("#### Últimos adultos registrados")
+st.markdown("#### Adultos mayores registrados")
 rec = with_alcaldia(adultos).sort_values("id", ascending=False).head(8)[["id", "nombre", "edad", "alcaldia", "condicion", "nivel_dependencia"]]
 rec.columns = ["ID", "Nombre", "Edad", "Alcaldía", "Condición", "Dependencia"]
 tabla(rec)
