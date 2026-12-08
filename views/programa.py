@@ -7,7 +7,7 @@ import plotly.express as px
 import streamlit as st
 
 from core import (BLUE, PLANTILLA_AGENDA, TEAL, adulto_activo, badge, condiciones_texto, insert_many,
-                  insert_row, load, page_header, explicar_match, ranking_cuidadores, compat_especialidad, COND_ESP, PESOS_DEFAULT, with_alcaldia, solicitudes_full, style_fig, update_row)
+                  insert_row, load, page_header, explicar_match, tabla, ranking_cuidadores, compat_especialidad, COND_ESP, PESOS_DEFAULT, with_alcaldia, solicitudes_full, style_fig, update_row)
 
 page_header("Programa de Cuidados", "Agenda personalizada de actividades, medicamentos y recordatorios", "🗓️")
 a = adulto_activo()
@@ -77,10 +77,9 @@ with col_b:
         with st.expander("¿Por qué este cuidador?", expanded=ex["tono"] == "warn"):
             st.markdown(f"**Necesidad de {a.nombre.split()[0]}:** {a.condicion} → se recomienda especialidad "
                         f"**{ex['requerida']}**.  \n**Cuidador asignado:** {cr.especialidad}.")
-            st.dataframe(pd.DataFrame({"Criterio": list(ex["partes"]),
+            tabla(pd.DataFrame({"Criterio": list(ex["partes"]),
                                        "Peso": [f"{PESOS_DEFAULT[k]} %" for k in ["dist", "esp", "cal", "exp"]],
-                                       "Puntos": [round(v, 1) for v in ex["partes"].values()]}),
-                         hide_index=True, use_container_width=True)
+                                       "Puntos": [round(v, 1) for v in ex["partes"].values()]}))
             if ex["tono"] == "warn":
                 rk = ranking_cuidadores(a, cu_all, ex["requerida"], PESOS_DEFAULT)
                 ideal = rk[rk.especialidad == ex["requerida"]].head(1)
