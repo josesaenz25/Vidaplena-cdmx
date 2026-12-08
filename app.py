@@ -111,7 +111,7 @@ grupos = {
     "Registro": [P("registro", "Registrar personas", "person_add")],
     "Atención": [P("programa", "Programa Cuidados", "event_available"), P("salud", "Salud", "monitor_heart"),
                  P("solicitudes", "Solicitudes", "assignment")],
-    "Red de apoyo": [P("cuidadores", "Cuidadores", "groups"), P("matching", "Matching Inteligente", "hub"),
+    "Red de apoyo": [P("cuidadores", "Cuidadores", "groups"), P("matching", "Match Inteligente", "hub"),
                      P("mapa_cdmx", "Mapa CDMX", "location_on")],
     "Análisis": [P("observatorio", "Observatorio", "insights"), P("mapa_interactivo", "Mapa Interactivo", "map"),
                  P("dashboard", "Dashboard Ejecutivo", "dashboard")],
