@@ -57,4 +57,4 @@ for fila in range(0, len(vista), 3):
                 st.toast(f"Solicitud creada: {r.nombre} → {a.nombre}", icon="✅")
 
 enlaces_rapidos([("registro", "views/registro.py", "Registrar un cuidador nuevo", "➕"),
-                 ("matching", "views/matching.py", "Matching Inteligente", "🤝")])
+                 ("matching", "views/matching.py", "Match Inteligente", "🤝")])

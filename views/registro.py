@@ -115,7 +115,7 @@ st.markdown("#### Últimos adultos registrados")
 rec = with_alcaldia(adultos).sort_values("id", ascending=False).head(8)[["id", "nombre", "edad", "alcaldia", "condicion", "nivel_dependencia"]]
 rec.columns = ["ID", "Nombre", "Edad", "Alcaldía", "Condición", "Dependencia"]
 tabla(rec)
-enlaces_rapidos([("matching", "views/matching.py", "Matching Inteligente", "🤝"),
+enlaces_rapidos([("matching", "views/matching.py", "Match Inteligente", "🤝"),
                  ("solicitudes", "views/solicitudes.py", "Solicitudes", "📝"),
                  ("cuidadores", "views/cuidadores.py", "Cuidadores", "👥"),
                  ("mapa_interactivo", "views/mapa_interactivo.py", "Mapa Interactivo", "🗺️")])

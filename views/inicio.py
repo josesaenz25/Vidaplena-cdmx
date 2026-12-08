@@ -68,7 +68,7 @@ with c2:
             if "observatorio" in _seg.PAGINAS_POR_ROL[_seg.rol()]:
                 st.page_link("views/observatorio.py", label="Observatorio de Datos", icon="🔎")
             if "matching" in _seg.PAGINAS_POR_ROL[_seg.rol()]:
-                st.page_link("views/matching.py", label="Matching Inteligente", icon="🤝")
+                st.page_link("views/matching.py", label="Match Inteligente", icon="🤝")
             if "registro" in _seg.PAGINAS_POR_ROL[_seg.rol()]:
                 st.page_link("views/registro.py", label="Registrar personas", icon="➕")
         with f2:

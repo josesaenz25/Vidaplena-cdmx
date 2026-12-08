@@ -40,7 +40,8 @@ with tab1:
         ["id", "fecha_solicitud", "adulto", "alcaldia", "tipo_servicio", "prioridad", "estatus", "cuidador"]]
     t.columns = ["Folio", "Fecha", "Adulto mayor", "Alcaldía", "Servicio", "Prioridad", "Estatus", "Cuidador"]
     tabla(t)
-    st.download_button("Descargar CSV", t.to_csv(index=False).encode("utf-8"), "solicitudes.csv", "text/csv")
+    if st.download_button("Descargar CSV", t.to_csv(index=False).encode("utf-8"), "solicitudes.csv", "text/csv"):
+        _seg.auditar("EXPORTAR", "solicitudes", "", f"{len(t)} filas")
 
 with tab2:
     if _seg.rol() == "cuidador":
@@ -88,7 +89,7 @@ if tab3 is not None:
                   st.success("Solicitud actualizada.")
                   st.rerun()
 
-enlaces_rapidos([("matching", "views/matching.py", "Matching Inteligente", "🤝"),
+enlaces_rapidos([("matching", "views/matching.py", "Match Inteligente", "🤝"),
                  ("cuidadores", "views/cuidadores.py", "Cuidadores", "👥"),
                  ("mapa_interactivo", "views/mapa_interactivo.py", "Mapa Interactivo", "🗺️"),
                  ("observatorio", "views/observatorio.py", "Observatorio", "🔎")])
