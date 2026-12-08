@@ -38,9 +38,9 @@ if _seg.rol() == "coordinacion":
     st.markdown(f"<div class='vp-card'>🏙️ <b>CDMX</b> | <b>{poblacion.TOTAL_60 / 1e6:.1f} millones</b> de personas de 60 años y más (estimación).<br><br>"
                 f"<b>Más personas:</b> {_lista(poblacion.TOP_NUMERO)}.<br>"
                 f"<b>Mayor proporción:</b> {_lista(poblacion.TOP_PROPORCION)}.<br><br>"
-                "<small>Estimaciones con base en el Censo 2020 (INEGI) y datos del Gobierno de la CDMX. "
-                "Consulta el desglose en el Observatorio.</small></div>",
+                "<small>Estimaciones con base en el Censo 2020 (INEGI) y datos del Gobierno de la CDMX.</small></div>",
                 unsafe_allow_html=True)
+    st.page_link("views/observatorio.py", label="Consulta el desglose en el Observatorio", icon="🔎")
 
 st.write("")
 st.markdown("#### Cómo funciona el sistema")
