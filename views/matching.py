@@ -11,7 +11,7 @@ from core import (BLUE, COND_ESP, ESPECIALIDADES, PALETA, PRIORIDADES, SERVICIOS
                   adulto_activo, badge, compat_especialidad, condiciones_texto, estrellas, insert_row, load, mapa_base, page_header,
                   ranking_cuidadores, style_fig, with_alcaldia)
 
-page_header("Matching Inteligente",
+page_header("Match Inteligente",
             "Recomendación del cuidador ideal según cercanía, especialidad, calificación y experiencia", "🤝")
 with st.expander("ℹ️ ¿Cómo funciona el Match Inteligente?"):
     st.markdown("""

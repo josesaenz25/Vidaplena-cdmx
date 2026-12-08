@@ -98,7 +98,7 @@ with col_b:
                 st.success("La especialidad del cuidador coincide con la necesidad de salud de la persona.")
     else:
         st.markdown("<div class='vp-card'><h4>Cuidador asignado</h4>Sin cuidador activo. "
-                    "La coordinación puede asignarle uno (Matching Inteligente).</div>", unsafe_allow_html=True)
+                    "La coordinación puede asignarle uno (Match Inteligente).</div>", unsafe_allow_html=True)
         if "matching" in _seg.PAGINAS_POR_ROL[_seg.rol()]:
             st.page_link("views/matching.py", label="Buscar cuidador", icon="🤝")
 

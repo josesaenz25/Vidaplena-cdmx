@@ -132,7 +132,7 @@ with t3:
                 insert_row("solicitudes", adulto_id=int(persona), cuidador_id=None, fecha_solicitud=datetime.now(),
                            fecha_asignacion=None, tipo_servicio=serv, prioridad=prio, estatus="Pendiente",
                            notas=notas.strip()[:200])
-                st.success("Solicitud creada en estado Pendiente. Asígnala desde Matching Inteligente o Solicitudes.")
+                st.success("Solicitud creada en estado Pendiente. Asígnala desde Match Inteligente o Solicitudes.")
 
 if _seg.rol() == "coordinacion":
     with st.expander("📎 Consentimientos archivados (solo coordinación)"):
