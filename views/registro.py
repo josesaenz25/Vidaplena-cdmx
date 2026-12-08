@@ -1,5 +1,6 @@
 import seguridad as _seg
 _seg.requiere("registro")
+import hashlib
 import random
 import re
 from datetime import datetime
@@ -50,6 +51,8 @@ with t1:
         otra = c2.text_input("Otra condición de salud (opcional)", max_chars=150,
                              placeholder="Escribe aquí si no aparece en la lista")
         cons = st.checkbox("Cuento con el consentimiento expreso por escrito de la persona (o su representante) *")
+        pdf = st.file_uploader("Carga el consentimiento firmado (PDF, máx. 5 MB) *", type=["pdf"],
+                               help="Se guarda cifrado y solo la coordinación puede consultarlo. Queda registro en la bitácora.")
         if st.form_submit_button("Registrar adulto mayor", type="primary"):
             aid, la, lo = _ubicar(alc)
             if len(nombre.strip()) < 5:
@@ -62,6 +65,10 @@ with t1:
                 st.warning("«Sin condición crónica» no se puede combinar con otras condiciones.")
             elif not cons:
                 st.warning("Es necesario confirmar el consentimiento.")
+            elif pdf is None:
+                st.warning("Carga el PDF del consentimiento firmado.")
+            elif pdf.size > 5 * 1024 * 1024 or not pdf.getvalue().startswith(b"%PDF"):
+                st.warning("El archivo debe ser un PDF válido de máximo 5 MB.")
             elif _duplicado(adultos, nombre, aid):
                 st.warning("Ya existe una persona con ese nombre en esa alcaldía.")
             else:
@@ -70,6 +77,11 @@ with t1:
                                    condicion=(conds[0] if conds else "Otra condición"),
                                    otras_condiciones=("; ".join(conds[1:] + ([f"Otra: {otra.strip()}"] if otra.strip() else [])) or None),
                                    nivel_dependencia=nivel, lat=la, lon=lo)
+                raw = pdf.getvalue()
+                insert_row("consentimientos_adulto", adulto_id=int(nuevo), archivo=pdf.name[:200],
+                           sha256=hashlib.sha256(raw).hexdigest(), tamano=len(raw),
+                           contenido=_seg._fernet().encrypt(raw),
+                           subido_por=(_seg.usuario() or {}).get("username", ""), fecha=datetime.now())
                 st.session_state["_nuevo_adulto"] = (int(nuevo), nombre.strip())
                 st.rerun()
     if "_nuevo_adulto" in st.session_state:
@@ -120,6 +132,32 @@ with t3:
                            fecha_asignacion=None, tipo_servicio=serv, prioridad=prio, estatus="Pendiente",
                            notas=notas.strip()[:200])
                 st.success("Solicitud creada en estado Pendiente. Asígnala desde Matching Inteligente o Solicitudes.")
+
+if _seg.rol() == "coordinacion":
+    with st.expander("📎 Consentimientos archivados (solo coordinación)"):
+        import pandas as pd
+        from sqlalchemy import select as _sel
+        from core import get_engine, metadata
+        _t = metadata.tables["consentimientos_adulto"]
+        cons_df = pd.read_sql(_sel(_t.c.id, _t.c.adulto_id, _t.c.archivo, _t.c.sha256, _t.c.tamano,
+                                   _t.c.subido_por, _t.c.fecha), get_engine())
+        if cons_df.empty:
+            st.caption("Aún no hay consentimientos cargados.")
+        else:
+            nombres = adultos.set_index("id").nombre.to_dict()
+            cons_df = cons_df.sort_values("id", ascending=False)
+            sel = st.selectbox("Consentimiento", cons_df.id.tolist(),
+                               format_func=lambda i: f"{nombres.get(int(cons_df.set_index('id').loc[i, 'adulto_id']), '?')} · {cons_df.set_index('id').loc[i, 'archivo']}")
+            fila = cons_df.set_index("id").loc[sel]
+            st.caption(f"Subido por {fila.subido_por} el {str(fila.fecha)[:16]} · {int(fila.tamano) // 1024} KB · SHA-256 {fila.sha256[:16]}…")
+            if st.button("Preparar descarga"):
+                with get_engine().connect() as cn:
+                    blob = cn.execute(_sel(_t.c.contenido).where(_t.c.id == int(sel))).scalar()
+                st.session_state["_pdf_cons"] = (fila.archivo, _seg._fernet().decrypt(bytes(blob)))
+                _seg.auditar("VER_CONSENTIMIENTO", "consentimientos_adulto", int(sel), "Descarga de PDF")
+            if "_pdf_cons" in st.session_state:
+                nm, data = st.session_state["_pdf_cons"]
+                st.download_button("⬇️ Descargar PDF", data, file_name=nm, mime="application/pdf")
 
 st.markdown("#### Últimos adultos registrados")
 rec = with_alcaldia(adultos).sort_values("id", ascending=False).head(8)[["id", "nombre", "edad", "alcaldia", "condicion", "nivel_dependencia"]]
