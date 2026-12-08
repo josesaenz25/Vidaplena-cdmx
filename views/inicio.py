@@ -81,7 +81,7 @@ with c2:
 
 st.write("")
 valores = [("❤️", "Mejores condiciones de vida"), ("👥", "Comunidades más solidarias"),
-           ("📊", "Decisiones basadas en datos"), ("🤲", "Un cuidado más justo e incluyente")]
+           ("📊", "Decisiones basadas en datos"), ("🤲", "Cuidado justo e incluyente")]
 for col, (i, t) in zip(st.columns(4), valores):
     col.markdown(f"<div class='vp-card' style='text-align:center;color:{NAVY}'><div style='font-size:1.6rem'>{i}</div>"
                  f"<strong>{t}</strong></div>", unsafe_allow_html=True)
