@@ -32,9 +32,14 @@ kpi_row([
 ])
 
 if _seg.rol() == "coordinacion":
-    st.markdown(f"<div class='vp-card'>🏙️ <b>CDMX:</b> alrededor de <b>{poblacion.TOTAL_60 / 1e6:.1f} millones</b> de personas de 60+ años "
-                f"(estimación). Mayor número: {', '.join(poblacion.TOP_NUMERO)}. Mayor proporción de adultos mayores: "
-                f"{', '.join(poblacion.TOP_PROPORCION)}.<br><small>Fuente: {poblacion.FUENTE} Detalle en Observatorio.</small></div>",
+    def _lista(xs):
+        xs = list(xs)
+        return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " y " + xs[-1]
+    st.markdown(f"<div class='vp-card'>🏙️ <b>CDMX</b> | <b>{poblacion.TOTAL_60 / 1e6:.1f} millones</b> de personas de 60 años y más (estimación).<br><br>"
+                f"<b>Más personas:</b> {_lista(poblacion.TOP_NUMERO)}.<br>"
+                f"<b>Mayor proporción:</b> {_lista(poblacion.TOP_PROPORCION)}.<br><br>"
+                "<small>Estimaciones con base en el Censo 2020 (INEGI) y datos del Gobierno de la CDMX. "
+                "Consulta el desglose en el Observatorio.</small></div>",
                 unsafe_allow_html=True)
 
 st.write("")
