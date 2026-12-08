@@ -554,7 +554,23 @@ def style_fig(fig, height=340):
     return fig
 
 
+def _a_texto(v):
+    if v is None or (isinstance(v, float) and v != v):
+        return ""
+    if isinstance(v, float):
+        return f"{v:.2f}".rstrip("0").rstrip(".")
+    return str(v)
+
+
 def tabla(df, **kw):
+    """Tabla con todo el contenido alineado a la izquierda (las columnas numéricas se muestran como texto)."""
+    import pandas as _pd
+    if isinstance(df, _pd.DataFrame):
+        df = df.copy()
+        for col in df.columns:
+            s = df[col]
+            if _pd.api.types.is_numeric_dtype(s) and not _pd.api.types.is_bool_dtype(s):
+                df[col] = s.map(_a_texto)
     st.dataframe(df, use_container_width=True, hide_index=True, **kw)
 
 
