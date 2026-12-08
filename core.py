@@ -444,7 +444,9 @@ def inject_css():
     .stApp {{ background:#F4F7FB; }}
     .block-container {{ padding-top:1.3rem; padding-bottom:3rem; max-width:1280px; }}
     [data-testid="stSidebar"] {{ background:#FFFFFF; border-right:1px solid #E3E9F3; }}
-    .stAppDeployButton, footer, #MainMenu {{ display:none !important; }}
+    .stAppDeployButton, footer, #MainMenu, [data-testid="stToolbar"], [data-testid="stToolbarActions"],
+    [data-testid="stMainMenu"], [data-testid="stDecoration"], [data-testid="stStatusWidget"], .viewerBadge_container__r5tak,
+    [class*="viewerBadge"], [class*="StyledViewerBadge"] {{ display:none !important; visibility:hidden !important; }}
     h1,h2,h3 {{ color:{NAVY}; letter-spacing:-0.01em; }}
     .vp-header {{ background:linear-gradient(115deg,{NAVY} 0%,{BLUE} 62%,{TEAL} 135%);
         color:#fff; padding:22px 28px; border-radius:16px; margin-bottom:18px;
