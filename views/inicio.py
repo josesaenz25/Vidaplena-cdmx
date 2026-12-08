@@ -44,7 +44,7 @@ if _seg.rol() == "coordinacion":
 
 st.write("")
 st.markdown("#### Cómo funciona el sistema")
-pasos = [("1", "Registro", "Perfil, condición y ubicación"), ("2", "Matching", "Cuidador ideal por puntaje"),
+pasos = [("1", "Registro", "Perfil, condición y ubicación"), ("2", "Match", "Cuidador ideal por puntaje"),
          ("3", "Asignación", "Solicitud gestionada"), ("4", "Seguimiento", "Agenda y salud diaria"),
          ("5", "Análisis", "Observatorio y dashboard")]
 for col, (n, t, d) in zip(st.columns(5), pasos):
