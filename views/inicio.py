@@ -25,8 +25,8 @@ if _seg.rol() != "coordinacion":      # mínimo privilegio: solo lo propio
     cu = cu[cu.id.isin(so.cuidador_id.dropna())]
 activas = so[so.estatus.isin(ESTATUS_ACTIVOS)]
 kpi_row([
-    ("Adultos registrados" if _seg.rol() == "coordinacion" else "Personas a mi cargo", f"{len(ad):,}", "Personas bajo seguimiento", "blue"),
-    ("Cuidadores", f"{len(cu):,}", f"{int(cu.disponible.sum())} disponibles hoy", "teal"),
+    ("Personas registradas" if _seg.rol() == "coordinacion" else "Personas a mi cargo", f"{len(ad):,}", "Personas bajo seguimiento", "blue"),
+    ("Personas cuidadoras", f"{len(cu):,}", f"{int(cu.disponible.sum())} disponibles hoy", "teal"),
     ("Solicitudes", f"{len(so):,}", f"{len(activas)} activas", "amber"),
     ("Respuesta media", (f"{horas_respuesta(so).mean():.1f} h" if len(so) and horas_respuesta(so).notna().any() else "—"), "Solicitud → asignación", "green"),
 ])
