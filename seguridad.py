@@ -24,7 +24,7 @@ ITERACIONES = int(os.getenv("PBKDF2_ITER", "600000"))     # OWASP 2023 para PBKD
 MAX_INTENTOS = 5
 BLOQUEO_MIN = 15
 TIMEOUT_MIN = int(os.getenv("SESSION_TIMEOUT_MIN", "20"))
-VERSION_AVISO = "2026-11-v1"
+VERSION_AVISO = "2026-12-v1.2"
 ARCO_DIAS_HABILES = int(os.getenv("ARCO_DIAS_HABILES", "20"))   # VERIFICAR contra la LFPDPPP vigente
 ROLES = ("coordinacion", "familiar", "cuidador")
 TIPOS_ARCO = ("Acceso", "Rectificación", "Cancelación", "Oposición", "Revocación del consentimiento")
@@ -193,9 +193,9 @@ def cambiar_password(uid: int, actual: str, nueva: str) -> str | None:
 PAGINAS_POR_ROL = {
     "coordinacion": {"inicio", "registro", "programa", "salud", "solicitudes", "cuidadores", "matching", "mapa_cdmx",
                      "observatorio", "mapa_interactivo", "dashboard", "mis_derechos", "gestion_arco",
-                     "auditoria", "estado_sistema", "aviso"},
-    "familiar": {"inicio", "programa", "salud", "solicitudes", "mapa_cdmx", "mis_derechos", "aviso"},
-    "cuidador": {"inicio", "programa", "salud", "solicitudes", "mis_derechos", "aviso"},
+                     "auditoria", "estado_sistema", "aviso", "consentimiento_expreso"},
+    "familiar": {"inicio", "programa", "salud", "solicitudes", "mapa_cdmx", "mis_derechos", "aviso", "consentimiento_expreso"},
+    "cuidador": {"inicio", "programa", "salud", "solicitudes", "mis_derechos", "aviso", "consentimiento_expreso"},
 }
 
 

@@ -5,7 +5,9 @@ debe revisarlo un profesional del derecho y completarse (responsable, domicilio,
 """
 import streamlit as st
 
+import aviso_textos as AV
 import seguridad as seg
+from seguridad import VERSION_AVISO
 
 RESPONSABLE = "VidaPlena CDMX"
 DOMICILIO = "UNRC Santo Tomás"
@@ -35,61 +37,80 @@ MEDIDAS = [
 ]
 
 
-def aviso_simplificado():
-    st.markdown(f"""
-**Aviso de privacidad simplificado** · versión `{seg.VERSION_AVISO}`
+def _render(bloques, saltar_titulo=True):
+    """Dibuja los bloques (t=título, h=encabezado, p=párrafo) en un solo elemento de Streamlit."""
+    partes = []
+    for k, t in bloques:
+        if k == "t":
+            if not saltar_titulo:
+                partes.append(f"## {t}")
+        elif k == "h":
+            partes.append(f"##### {t}")
+        else:
+            partes.append(t)
+    st.markdown("\n\n".join(partes))
 
-**{RESPONSABLE}** es responsable del tratamiento de tus datos personales, **incluidos datos sensibles de salud**,
-para: registrar y dar seguimiento al programa de cuidados, gestionar solicitudes de cuidado y monitorear signos vitales.
 
-Para estas finalidades **necesitamos tu consentimiento expreso**. Puedes oponerte a la finalidad adicional
-(estadísticas anonimizadas) sin que se afecte el servicio. Tienes derechos de **acceso, rectificación, cancelación
-y oposición (ARCO)**, y puedes revocar tu consentimiento desde *Mis derechos y privacidad*.
-""")
+def _docx_boton(archivo, etiqueta, key):
+    import os
+    ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", archivo)
+    if os.path.exists(ruta):
+        with open(ruta, "rb") as f:
+            st.download_button(etiqueta, f.read(), file_name=archivo, key=key,
+                               mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 
-def aviso_integral():
-    st.markdown(f"## Aviso de Privacidad Integral\n*Versión {seg.VERSION_AVISO} · Plantilla sujeta a revisión legal*")
-    st.markdown(f"### 1. Identidad y domicilio del responsable\n**{RESPONSABLE}**, con domicilio en {DOMICILIO}. "
-                f"Contacto para temas de privacidad: **{CONTACTO}**.")
-    st.markdown("### 2. Datos personales que se tratan")
-    for k, v in DATOS.items():
-        st.markdown(f"- **{k}:** {v}")
-    st.warning("Los datos de salud son **datos personales sensibles**: su tratamiento requiere tu consentimiento "
-               "expreso y por escrito (firma autógrafa, electrónica o mecanismo de autenticación; aquí, tu "
-               "sesión autenticada y la casilla de aceptación quedan registradas).")
-    st.markdown("### 3. Finalidades")
-    st.markdown("**Necesarias para el servicio:**")
-    for f in FINALIDADES_PRIMARIAS:
-        st.markdown(f"- {f}")
-    st.markdown("**Adicionales (puedes negarte sin perder el servicio):**")
-    for f in FINALIDADES_SECUNDARIAS:
-        st.markdown(f"- {f}")
-    st.markdown("### 4. Transferencias y remisiones\n"
-                "Tus datos solo son vistos por el personal de coordinación, el cuidador asignado y los familiares que "
-                "tengan acceso a tu perfil. **No se venden ni se ceden a terceros.** Cualquier transferencia que "
-                "requiera consentimiento se informará y solicitará antes de realizarse. "
-                "*[Completar si existen proveedores de nube o instituciones de salud receptoras]*")
-    st.markdown("### 5. Derechos ARCO y revocación")
-    st.markdown("Puedes **Acceder** a tus datos, **Rectificarlos**, solicitar su **Cancelación** y **Oponerte** a su "
-                "uso, así como **revocar el consentimiento**. Presenta tu solicitud en la sección "
-                f"*Mis derechos y privacidad* o escribe a {CONTACTO}. Recibirás un folio y una fecha límite de respuesta "
-                f"(plazo configurado: {seg.ARCO_DIAS_HABILES} días hábiles, a verificar con la ley vigente). "
-                "Si consideras que tu derecho no fue atendido, puedes acudir ante la autoridad en la materia "
-                "(Secretaría Anticorrupción y Buen Gobierno).")
-    st.markdown("### 6. Medidas de seguridad")
-    for m in MEDIDAS:
-        st.markdown(f"- {m}")
-    st.markdown("### 7. Cambios al aviso\nCualquier cambio o nueva finalidad se notificará en el sistema y se "
-                "solicitará un **nuevo consentimiento** antes de aplicarse (se te pedirá aceptar la nueva versión).")
+@st.dialog("Aviso de privacidad integral", width="large")
+def _dialogo_integral():
+    st.caption(f"Versión {VERSION_AVISO}")
+    aviso_integral(con_titulo=False)
+    _docx_boton("Vida_Plena_Aviso_Integral_v1.2.docx", "⬇️ Descargar aviso integral (Word)", "dl_integral_dlg")
+
+
+def enlace_aviso_completo(key: str):
+    """Hipervínculo (botón con aspecto de enlace) que abre el aviso integral sin salir de la pantalla ni perder la sesión."""
+    st.markdown(f"""<style>.st-key-{key} button {{padding:0 !important; min-height:0 !important; color:#1F4FA3 !important;
+        text-decoration:underline !important; font-weight:500 !important; background:transparent !important;}}
+        .st-key-{key} button:hover {{color:#0B2A6B !important;}}</style>""", unsafe_allow_html=True)
+    if st.button("Para más detalles consulta el aviso de privacidad completo aquí", key=key, type="tertiary"):
+        _dialogo_integral()
+
+
+def aviso_simplificado(key: str = "av"):
+    """Aviso breve v1.2 (texto del portal) con enlace al aviso integral."""
+    st.markdown(f"**Aviso de privacidad** · versión `{VERSION_AVISO}`")
+    _render(AV.BREVE)
+    enlace_aviso_completo(f"lnk_{key}")
+
+
+def aviso_integral(con_titulo=True):
+    if con_titulo:
+        st.markdown(f"## Aviso de privacidad integral\n*Versión {VERSION_AVISO}*")
+    _render(AV.INTEGRAL)
+
+
+def consentimiento_texto():
+    """Texto del consentimiento expreso (solo lectura): sin las líneas de firma, que se capturan en formulario."""
+    for k, t in AV.CONSENTIMIENTO:
+        if k == "t":
+            continue
+        if k == "h":
+            st.markdown(f"##### {t}")
+        elif "____" in t:
+            if t.startswith(("Nombre o razón social", "Domicilio y contacto", "Versión y enlace")):
+                st.markdown(f"- {t.split(':')[0]}: *pendiente de definir*")
+        elif t.startswith("[  ]"):
+            st.markdown(f"- {t[4:].strip()}")
+        else:
+            st.markdown(t)
 
 
 def pantalla_consentimiento(u: dict):
     """Compuerta: el usuario no accede a datos mientras no acepte la versión vigente del aviso."""
     st.markdown("## Antes de continuar: tu privacidad")
-    aviso_simplificado()
-    with st.expander("Leer el Aviso de Privacidad Integral"):
-        aviso_integral()
+    aviso_simplificado("gate")
+    with st.expander("Leer el consentimiento expreso para datos sensibles"):
+        consentimiento_texto()
     with st.form("consent"):
         c1 = st.checkbox("He leído el aviso de privacidad y **consiento expresamente** el tratamiento de mis datos "
                          "personales sensibles (salud) para las finalidades necesarias del servicio. *(Obligatorio)*")

@@ -75,7 +75,7 @@ def pantalla_login():
                 st.rerun()
             st.error(msg)
         with st.expander("Aviso de privacidad"):
-            privacidad.aviso_simplificado()
+            privacidad.aviso_simplificado("login")
 
 
 OCULTAR_MENU = """<style>
@@ -116,6 +116,7 @@ grupos = {
     "Análisis": [P("observatorio", "Observatorio", "insights"), P("mapa_interactivo", "Mapa Interactivo", "map"),
                  P("dashboard", "Dashboard Ejecutivo", "dashboard")],
     "Privacidad y seguridad": [P("aviso", "Aviso de privacidad", "policy"),
+                               P("consentimiento_expreso", "Consentimiento expreso", "task_alt"),
                                P("mis_derechos", "Mis derechos", "verified_user"),
                                P("gestion_arco", "Gestión ARCO", "mail"),
                                P("auditoria", "Auditoría", "fact_check"),
