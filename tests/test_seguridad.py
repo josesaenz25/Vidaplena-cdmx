@@ -28,11 +28,11 @@ def check(nombre, cond):
 def nueva():
     at = AppTest.from_file("app.py", default_timeout=60); at.run(); return at
 def login(at, u, p):
-    at.text_input[0].set_value(u); at.text_input[1].set_value(p); at.button[0].click(); at.run(); return at
+    at.text_input[0].set_value(u); at.text_input[1].set_value(p); [b for b in at.button if b.label == "Entrar"][0].click(); at.run(); return at
 def aceptar(at, opcional=False):
     at.checkbox[0].check(); at.checkbox[2].check()
     if opcional: at.checkbox[1].check()
-    at.button[0].click(); at.run(); return at
+    [b for b in at.button if b.label == "Aceptar y continuar"][0].click(); at.run(); at.run(); return at
 def sin_error(at): return not at.exception
 
 # --- Confidencialidad
@@ -42,7 +42,7 @@ for _ in range(5): at = login(nueva(), "familiar1", "mala")
 at = login(nueva(), "familiar1", cred["familiar1"]); check("3 Bloqueo tras 5 intentos (aun con clave correcta)", any("bloqueada" in e.value for e in at.error))
 at = login(nueva(), "coordinacion", cred["coordinacion"])
 check("4 Sin consentimiento no se accede a datos (compuerta)", any("tu privacidad" in m.value for m in at.markdown) and not at.sidebar.button)
-at.checkbox[0].check(); at.button[0].click(); at.run()
+at.checkbox[0].check(); [b for b in at.button if b.label == "Aceptar y continuar"][0].click(); at.run()
 check("5 Consentimiento incompleto rechazado", any("consentimiento" in e.value for e in at.error))
 at = aceptar(at); check("6 Tras aceptar entra y no hay errores", sin_error(at) and any("Cerrar sesión" == b.label for b in at.sidebar.button))
 eng = core.get_engine()
